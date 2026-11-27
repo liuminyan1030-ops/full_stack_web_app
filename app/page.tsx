@@ -1,31 +1,23 @@
 /*
  * Name: 
- * Date: November 18, 2026
- * Description: IMR movies list page. Dummy data only; later load from Supabase.
- * Input: none yet (movies will come from the database)
- * Processing: show the list and an empty add/edit form
- * Output: movies portal home page
+ * Date: November 20, 2026
+ * Description: Movies list page. This file is a server component.
+ *              It has NO movie state. MoviePortal (child, "use client") owns the data.
+ * Input: none
+ * Processing: render the portal
+ * Output: IMR home page
  */
 
-import MovieForm from "@/components/MovieForm";
-import MovieList from "@/components/MovieList";
-import { type Movie } from "@/components/MovieCard";
-
-const dummyMovies: Movie[] = [
-  {
-    id: 1,
-    title: "Example Movie",
-    actors: "Actor A, Actor B",
-    releaseYear: 2024,
-  },
-];
+import MoviePortal from "@/components/MoviePortal";
 
 export default function Home() {
   return (
-    <main className="flex-1 w-full max-w-5xl mx-auto p-6 space-y-6">
-      <h1 className="text-2xl font-bold">Movie Database</h1>
-      <MovieForm />
-      <MovieList movies={dummyMovies} />
+    <main className="flex-1 w-full max-w-5xl mx-auto p-6 space-y-4">
+      <h1 className="text-2xl font-bold text-slate-900">Movie Database</h1>
+      <p className="text-slate-600">
+        Guests can browse titles, actors, and release years. Admins can add, edit, and delete.
+      </p>
+      <MoviePortal />
     </main>
   );
 }
