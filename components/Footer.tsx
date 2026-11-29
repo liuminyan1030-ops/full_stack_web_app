@@ -1,18 +1,24 @@
 /*
- * Name: 
- * Date: November 18, 2026
- * Description: Footer with IMR company and contact information.
- * Input: none
- * Processing: render company details
- * Output: footer on every page
- */
+  Student Name: Hoang Yen Nguyen
+
+  Date: November 29, 2026
+
+  Program: Footer for the IMR movie portal.
+  This footer is rendered from layout.tsx
+  so it also appears on /login and /add. It is a server component with
+  no props and no database calls. The year is taken from the system date.
+
+  Input: none. There are no props.
+  Processing: build three lines of company, contact, and copyright text.
+  Output: the site footer at the bottom of every page.
+*/
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-800 text-white py-4 mt-auto">
-      <div className="max-w-5xl mx-auto text-center text-sm space-y-1">
-        <p>Internet Movies Rental Company (IMR)</p>
-        <p>Email: contact@imr.example | Phone: 403-000-0000</p>
+    <footer className="bg-slate-900 text-slate-200 py-6 mt-auto">
+      <div className="max-w-5xl mx-auto px-6 text-center text-sm space-y-1">
+        <p className="font-semibold">Internet Movies Rental Company (IMR)</p>
+        <p>Email: contact@imr.example | Phone: 403-000-0000 | Calgary, Alberta</p>
         <p>&copy; {new Date().getFullYear()} IMR. All rights reserved.</p>
       </div>
     </footer>

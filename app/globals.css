@@ -1,1 +1,12 @@
+/*Program: Global stylesheet for the IMR movie portal.
+  layout.tsx imports this file once so every route shares the same base
+  styles. Tailwind CSS v4 is loaded through the @import rule. Component
+  files add their own utility classes; this file does not list page layout.
+  Changing this file affects the whole site.
+
+  Input: none. Next.js compiles this stylesheet at build time.
+  Processing: load the Tailwind theme and utilities for the app.
+  Output: global CSS available on /, /login, and /add.
+*/
+
 @import "tailwindcss";
