@@ -1,20 +1,17 @@
 /*
-  Student Name: Hoang Yen Nguyen
-  Date: November 29, 2026
-
-  Program: MovieList child for the IMR movie portal.
-  This component receives the full movie array from MoviePortal.
-  It does not fetch from Supabase. It maps each movie to one MovieCard.
-  If the array is empty it should tell the guest there are no movies yet.
-  Edit and delete stay in the parent; this file only passes the callbacks.
-
-  Input: movies, isAdmin, onEdit, and onDelete from MoviePortal.
-  Processing: if there are no movies, show an empty message; otherwise
-  loop through movies and render a MovieCard for each one.
-  Output: the list of movie cards on the home page.
-*/
+ * Name: Hoang Yen Nguyen
+ * Date: November 29, 2026
+ * Program: MovieList component for the IMR movie portal
+ * Description: This component receives an array of Movie objects from the
+ * parent MoviePortal, along with the admin flag and the edit/delete
+ * callbacks. It loops through the array and renders one MovieCard per movie
+ * in a responsive grid. If the array is empty, it shows a friendly message
+ * instead. It does not talk to the database itself; it only displays data.
+ */
+"use client";
 
 import type { Movie } from "@/lib/types";
+import MovieCard from "./MovieCard";
 
 type MovieListProps = {
   movies: Movie[];
@@ -23,8 +20,24 @@ type MovieListProps = {
   onDelete: (id: number) => void;
 };
 
-export default function MovieList(_props: MovieListProps) {
-  // PART 1 — empty list message when movies.length is 0
-  // PART 2 — map movies to MovieCard and pass isAdmin, onEdit, onDelete
-  return <p>TODO </p>;
+export default function MovieList({ movies, isAdmin, onEdit, onDelete }: MovieListProps) {
+  // Empty state
+  if (movies.length === 0) {
+    return <p className="text-gray-500">No movies found.</p>;
+  }
+
+  // One card per movie
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {movies.map((movie) => (
+        <MovieCard
+          key={movie.id}
+          movie={movie}
+          isAdmin={isAdmin}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      ))}
+    </div>
+  );
 }
