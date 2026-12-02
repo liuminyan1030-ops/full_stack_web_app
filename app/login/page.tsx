@@ -11,8 +11,9 @@
 
   Input: email and password typed into the form. The current session comes
   from supabase.auth.getSession and onAuthStateChange.
-  Processing: signInWithPassword creates a session. signOut clears it.
-  A session means this user is treated as an admin in the rest of the app.
+  Processing: Zod checks the email format and password length first.
+  signInWithPassword creates a session only after the values pass.
+  signOut clears the session. A session means this user is treated as admin.
   Output: a login form, a login error, or a logged-in message with Log out.
 */
 
@@ -21,6 +22,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { loginSchema } from "@/lib/loginSchema";
 
 export default function LoginPage() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -47,10 +49,20 @@ export default function LoginPage() {
     };
   }, []);
 
-  // PART 2 — sign in. onAuthStateChange sets isAdmin, then the Link shows.
+  // PART 2 — Zod checks format, then sign in
   async function handleLogin(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+    const parsed = loginSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      setLoginError(parsed.error.issues[0]?.message ?? "Invalid login details.");
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
     if (error) {
       setLoginError(error.message);
       return;
