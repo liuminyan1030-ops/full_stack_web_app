@@ -1,21 +1,18 @@
 /*
-  Student Name: Hoang Yen Nguyen
-  Date: November 29, 2026
-
-  Program: MovieCard child for the IMR movie portal.
-  This component shows one movie: title, list of actors, and release year.
-  It does not talk to Supabase. Edit and Delete only call the parent.
-  Guests see the text only. Admins also see the two action buttons.
-  MovieList creates one of these cards for every movie in the array.
-
-  Input: one movie, isAdmin, onEdit, and onDelete from MovieList.
-  Processing: render the three fields. If isAdmin is true, show Edit and
-  Delete buttons that call onEdit(movie) and onDelete(movie.id).
-  Output: one movie card on the list page.
-
-*/
+ * Name: Hoang Yen Nguyen
+ * Date: November 29, 2026
+ * Program: MovieCard component for the IMR movie portal
+ * Description: This component displays one movie as a card. It receives a
+ * Movie object (id, title, actors, releaseYear), a flag saying whether the
+ * logged-in user is an admin, and edit/delete callback functions as inputs.
+ * It shows the title, actors and release year. For admins only, it also
+ * renders Edit and Delete buttons. The buttons only call the parent's
+ * callbacks; MoviePortal asks for confirmation and updates the database.
+ */
+"use client";
 
 import type { Movie } from "@/lib/types";
+
 type MovieCardProps = {
   movie: Movie;
   isAdmin: boolean;
@@ -23,8 +20,31 @@ type MovieCardProps = {
   onDelete: (id: number) => void;
 };
 
-export default function MovieCard(_props: MovieCardProps) {
-  // PART 1 — title, actors, and release year
-  // PART 2 — admin Edit and Delete buttons
-  return <p>TODO .</p>;
+export default function MovieCard({ movie, isAdmin, onEdit, onDelete }: MovieCardProps) {
+  return (
+    <div className="rounded-lg border border-gray-300 p-4 shadow-sm">
+      {/* Movie details */}
+      <h3 className="text-lg font-bold">{movie.title}</h3>
+      <p className="text-sm text-gray-600">Actors: {movie.actors}</p>
+      <p className="text-sm text-gray-600">Release year: {movie.releaseYear}</p>
+
+      {/* Admin-only actions */}
+      {isAdmin && (
+        <div className="mt-3 flex gap-2">
+          <button
+            onClick={() => onEdit(movie)}
+            className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
+          >
+            Edit
+          </button>
+          <button
+            onClick={() => onDelete(movie.id)}
+            className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
+          >
+            Delete
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

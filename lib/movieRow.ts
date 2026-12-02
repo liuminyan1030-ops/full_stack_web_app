@@ -36,10 +36,10 @@ export function toMovie(row: MovieRow): Movie {
 }
 
 // PART 3 — form strings -> insert/update payload
-export function toRowPayload(title: string, actors: string, releaseYear: string) {
+export function toRowPayload(title: string, actors: string, releaseYear: number) {
   return {
     title: title.trim(),
     actors: actors.trim(),
-    release_year: Number(releaseYear),
+    release_year: releaseYear,
   };
 }

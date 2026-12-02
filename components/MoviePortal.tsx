@@ -91,23 +91,23 @@ export default function MoviePortal() {
   }
 
   // PART 4 — save an edited movie (add is handled on /add)
-  async function handleSubmit(title: string, actors: string, releaseYear: string) {
-    if (!editingMovie) {
-      return false;
-    }
+  async function handleSubmit(title: string, actors: string, releaseYear: number) {
+  if (!editingMovie) {
+    return false;
+  }
 
-    const message = validateMovie(title, actors, releaseYear);
-    if (message) {
-      setFormError(message);
-      return false;
-    }
-    setFormError("");
+  const message = validateMovie(title, actors, releaseYear);
+  if (message) {
+    setFormError(message);
+    return false;
+  }
+  setFormError("");
 
-    const payload = toRowPayload(title, actors, releaseYear);
-    const { error } = await supabase
-      .from("movies")
-      .update(payload)
-      .eq("id", editingMovie.id);
+  const payload = toRowPayload(title, actors, releaseYear);
+  const { error } = await supabase
+    .from("movies")
+    .update(payload)
+    .eq("id", editingMovie.id);
 
     if (error) {
       setFormError(error.message);

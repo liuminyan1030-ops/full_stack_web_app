@@ -13,13 +13,18 @@
   Output: the site footer at the bottom of every page.
 */
 
+async function Year() {
+  "use cache";
+  return <span>{new Date().getFullYear()}</span>;
+}
+
 export default function Footer() {
   return (
     <footer className="bg-slate-900 text-slate-200 py-6 mt-auto">
       <div className="max-w-5xl mx-auto px-6 text-center text-sm space-y-1">
         <p className="font-semibold">Internet Movies Rental Company (IMR)</p>
         <p>Email: contact@imr.example | Phone: 403-000-0000 | Calgary, Alberta</p>
-        <p>&copy; {new Date().getFullYear()} IMR. All rights reserved.</p>
+        <p>&copy; <Year /> IMR. All rights reserved.</p>
       </div>
     </footer>
   );

@@ -17,7 +17,7 @@
 export const validateMovie = (
   title: string,
   actors: string,
-  releaseYear: string
+  releaseYear: number
 ): string => {
   if (!title.trim()) {
     return "Title is required.";
@@ -25,7 +25,7 @@ export const validateMovie = (
   if (!actors.trim()) {
     return "List of actors is required.";
   }
-  const year = Number(releaseYear);
+  const year = releaseYear;
   const thisYear = new Date().getFullYear();
   if (!Number.isInteger(year) || year < 1888 || year > thisYear) {
     return `Release year must be a number between 1888 and ${thisYear}.`;
