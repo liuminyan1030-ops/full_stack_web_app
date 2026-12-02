@@ -28,7 +28,7 @@ export default function MovieList({ movies, isAdmin, onEdit, onDelete }: MovieLi
 
   // One card per movie
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2">
       {movies.map((movie) => (
         <MovieCard
           key={movie.id}

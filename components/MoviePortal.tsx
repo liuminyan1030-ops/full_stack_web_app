@@ -7,15 +7,15 @@
   This client component is the movies list page. It loads every movie from
   the Supabase movies table and shows title, actors, and release year.
   Guests can only browse. After an admin logs in on /login, this page can
-  edit or delete a movie. Adding a movie is a separate page at /add.
+  delete a movie. Adding and editing use the form page at /add.
   Child components receive data and callbacks; they do not talk to Supabase.
 
   Input: none from page.tsx. Movie rows come from Supabase. The auth session
-  comes from supabase.auth. MovieForm sends title, actors, and release year.
+  comes from supabase.auth.
   Processing: select loads the list. getSession and onAuthStateChange set
-  isAdmin. validateMovie checks an edit before update. Delete asks for confirm.
-  Output: error and success messages, a log-out bar for admins, MovieForm
-  while editing, and MovieList for every movie in the database.
+  isAdmin. Delete asks for confirm, then removes the row.
+  Output: error and success messages, a log-out bar for admins, and MovieList
+  for every movie in the database.
 */
 
 "use client";
@@ -23,19 +23,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Movie } from "@/lib/types";
-import { validateMovie } from "@/lib/validateMovie";
-import MovieForm from "./MovieForm";
 import MovieList from "./MovieList";
 import { supabase } from "@/lib/supabase";
-import { toMovie, toRowPayload, type MovieRow } from "@/lib/movieRow";
+import { toMovie, type MovieRow } from "@/lib/movieRow";
 
 export default function MoviePortal() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [formError, setFormError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
+  const [formError, setFormError] = useState("");
 
   // PART 1 — load movies from the public.movies table
   async function loadMovies() {
@@ -63,6 +60,12 @@ export default function MoviePortal() {
 
     loadMovies();
 
+    const flash = sessionStorage.getItem("imrFlash");
+    if (flash) {
+      setSuccessMessage(flash);
+      sessionStorage.removeItem("imrFlash");
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       setIsAdmin(Boolean(data.session));
     });
@@ -87,40 +90,9 @@ export default function MoviePortal() {
   // PART 3 — admin log out
   async function handleLogout() {
     await supabase.auth.signOut();
-    setEditingMovie(null);
   }
 
-  // PART 4 — save an edited movie (add is handled on /add)
-  async function handleSubmit(title: string, actors: string, releaseYear: number) {
-  if (!editingMovie) {
-    return false;
-  }
-
-  const message = validateMovie(title, actors, releaseYear);
-  if (message) {
-    setFormError(message);
-    return false;
-  }
-  setFormError("");
-
-  const payload = toRowPayload(title, actors, releaseYear);
-  const { error } = await supabase
-    .from("movies")
-    .update(payload)
-    .eq("id", editingMovie.id);
-
-    if (error) {
-      setFormError(error.message);
-      return false;
-    }
-
-    setEditingMovie(null);
-    setSuccessMessage("Movie updated.");
-    await loadMovies();
-    return true;
-  }
-
-  // PART 5 — delete one movie after the admin confirms
+  // PART 4 — delete one movie after the admin confirms
   async function handleDelete(id: number) {
     const movie = movies.find((item) => item.id === id);
     const title = movie?.title ?? "this movie";
@@ -135,20 +107,22 @@ export default function MoviePortal() {
       setFormError(error.message);
       return;
     }
-    if (editingMovie?.id === id) {
-      setEditingMovie(null);
-    }
     setFormError("");
     setSuccessMessage(`Deleted "${title}".`);
     await loadMovies();
   }
 
-  // PART 6 — render messages, admin bar, edit form, and the list
+  // PART 5 — render messages, admin bar, and the list (no form on this page)
   return (
     <div className="space-y-6">
       {loadError && (
         <p className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
           Could not load movies from Supabase: {loadError}
+        </p>
+      )}
+      {formError && (
+        <p className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          {formError}
         </p>
       )}
       {successMessage && (
@@ -178,22 +152,10 @@ export default function MoviePortal() {
         </div>
       )}
 
-      {editingMovie && (
-        <MovieForm
-          editingMovie={editingMovie}
-          error={formError}
-          onSubmit={handleSubmit}
-          onCancel={() => {
-            setEditingMovie(null);
-            setFormError("");
-          }}
-        />
-      )}
-
       <MovieList
         movies={movies}
         isAdmin={isAdmin}
-        onEdit={setEditingMovie}
+        onEdit={() => {}}
         onDelete={handleDelete}
       />
     </div>

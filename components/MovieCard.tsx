@@ -11,6 +11,7 @@
  */
 "use client";
 
+import Link from "next/link";
 import type { Movie } from "@/lib/types";
 
 type MovieCardProps = {
@@ -20,31 +21,32 @@ type MovieCardProps = {
   onDelete: (id: number) => void;
 };
 
-export default function MovieCard({ movie, isAdmin, onEdit, onDelete }: MovieCardProps) {
+export default function MovieCard({ movie, isAdmin, onDelete }: MovieCardProps) {
   return (
-    <div className="rounded-lg border border-gray-300 p-4 shadow-sm">
+    <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       {/* Movie details */}
-      <h3 className="text-lg font-bold">{movie.title}</h3>
-      <p className="text-sm text-gray-600">Actors: {movie.actors}</p>
-      <p className="text-sm text-gray-600">Release year: {movie.releaseYear}</p>
+      <h3 className="text-lg font-semibold text-slate-900">{movie.title}</h3>
+      <p className="mt-2 text-sm text-slate-600">Actors: {movie.actors}</p>
+      <p className="mt-1 text-sm text-slate-600">Release year: {movie.releaseYear}</p>
 
-      {/* Admin-only actions */}
+      {/* Admin-only actions — Edit matches the green Add movie button */}
       {isAdmin && (
-        <div className="mt-3 flex gap-2">
-          <button
-            onClick={() => onEdit(movie)}
-            className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
+        <div className="mt-4 flex gap-2">
+          <Link
+            href={`/add?id=${movie.id}`}
+            className="rounded bg-emerald-700 px-3 py-1 text-sm text-white hover:bg-emerald-800"
           >
             Edit
-          </button>
+          </Link>
           <button
+            type="button"
             onClick={() => onDelete(movie.id)}
-            className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
+            className="rounded bg-red-700 px-3 py-1 text-sm text-white hover:bg-red-800"
           >
             Delete
           </button>
         </div>
       )}
-    </div>
+    </article>
   );
 }

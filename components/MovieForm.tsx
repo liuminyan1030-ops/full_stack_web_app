@@ -49,12 +49,13 @@ type MovieFormProps = {
     releaseYear: number
   ) => void | Promise<boolean | void>;
   onCancel?: () => void;
+  onTrySubmit?: () => void;
 };
 
 type formData = z.infer<typeof schema>;
 
 export default function MovieForm(props: MovieFormProps) {
-  const { editingMovie, error, onSubmit, onCancel } = props;
+  const { editingMovie, error, onSubmit, onCancel, onTrySubmit } = props;
 
   const {
     register,
@@ -91,7 +92,10 @@ export default function MovieForm(props: MovieFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit(submit)}
+      onSubmit={(event) => {
+        onTrySubmit?.();
+        void handleSubmit(submit)(event);
+      }}
       noValidate
       className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"
     >
