@@ -18,15 +18,21 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import MovieForm from "@/components/MovieForm";
 import type { Movie } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
 import { validateMovie } from "@/lib/validateMovie";
 import { toMovie, toRowPayload, type MovieRow } from "@/lib/movieRow";
 
-export default function AddMoviePage() {
+function AddMovieContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const idParam = searchParams.get("id");
+  const isEditMode = Boolean(idParam);
+
   const [isAdmin, setIsAdmin] = useState(false);
   const [ready, setReady] = useState(false);
   const [formError, setFormError] = useState("");
@@ -53,26 +59,39 @@ export default function AddMoviePage() {
     };
   }, []);
 
-  // PART 1b — if the URL is /add?id=..., load that movie for editing
+  // PART 1b — every time the id in the URL changes, reset, then load if needed
   useEffect(() => {
-    const id = Number(new URLSearchParams(window.location.search).get("id"));
-    if (!id || !supabase) {
+    setEditingMovie(null);
+    setFormError("");
+
+    const id = Number(idParam);
+    if (!idParam || !id || !supabase) {
       return;
     }
 
+    let cancelled = false;
     supabase
       .from("movies")
       .select("id, title, actors, release_year")
       .eq("id", id)
       .maybeSingle()
-      .then(({ data }) => {
-        if (data) {
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) {
+          setFormError(error.message);
+        } else if (data) {
           setEditingMovie(toMovie(data as MovieRow));
+        } else {
+          setFormError("Movie not found.");
         }
       });
-  }, []);
 
-  // PART 2 — validate, then insert or update one movie row
+    return () => {
+      cancelled = true;
+    };
+  }, [idParam]);
+
+  // PART 2 — validate, then insert or update one movie row (unchanged)
   async function handleSubmit(title: string, actors: string, releaseYear: number) {
     const message = validateMovie(title, actors, releaseYear);
     if (message) {
@@ -108,6 +127,9 @@ export default function AddMoviePage() {
     return true;
   }
 
+  // Don't show an empty "add" form while an edit is still loading
+  const waitingForMovie = isEditMode && !editingMovie && !formError;
+
   // PART 3 — guests are asked to log in; admins see the form
   return (
     <main className="flex-1 w-full max-w-5xl mx-auto p-6 space-y-4">
@@ -119,11 +141,11 @@ export default function AddMoviePage() {
         ←
       </a>
       <h1 className="text-2xl font-bold text-slate-900">
-        {editingMovie ? "Edit a movie" : "Add a movie"}
+        {isEditMode ? "Edit a movie" : "Add a movie"}
       </h1>
 
-      {!ready ? (
-        <p className="text-sm text-slate-500">Checking login...</p>
+      {!ready || waitingForMovie ? (
+        <p className="text-sm text-slate-500">Loading...</p>
       ) : !isAdmin ? (
         <section className="rounded-xl border border-slate-200 bg-white p-6">
           <p>Please log in as admin first.</p>
@@ -131,16 +153,26 @@ export default function AddMoviePage() {
             href="/login"
             className="mt-4 inline-block rounded bg-slate-900 px-4 py-2 text-sm text-white"
           >
-             Login
+            Login
           </Link>
         </section>
       ) : (
         <MovieForm
+          key={idParam ?? "new"}
           editingMovie={editingMovie}
           error={formError}
           onSubmit={handleSubmit}
+          onCancel={() => router.push("/")}
         />
       )}
     </main>
+  );
+}
+
+export default function AddMoviePage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-slate-500">Loading...</p>}>
+      <AddMovieContent />
+    </Suspense>
   );
 }
