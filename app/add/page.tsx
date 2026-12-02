@@ -111,13 +111,13 @@ export default function AddMoviePage() {
   // PART 3 — guests are asked to log in; admins see the form
   return (
     <main className="flex-1 w-full max-w-5xl mx-auto p-6 space-y-4">
-      <Link
+      <a
         href="/"
         aria-label="Back to movies"
         className="inline-block text-2xl leading-none text-slate-700 hover:text-slate-900"
       >
         ←
-      </Link>
+      </a>
       <h1 className="text-2xl font-bold text-slate-900">
         {editingMovie ? "Edit a movie" : "Add a movie"}
       </h1>

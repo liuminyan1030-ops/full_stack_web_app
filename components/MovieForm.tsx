@@ -15,7 +15,6 @@
   Show the parent error if Supabase rejects the save.
   Output: the add/edit form UI.
 */
-"use client";
 
 "use client";
 
