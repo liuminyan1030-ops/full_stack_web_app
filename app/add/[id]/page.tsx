@@ -13,6 +13,8 @@
 
 import AddMovieScreen from "@/components/AddMovieScreen";
 
+export const instant = false;
+
 type EditMoviePageProps = {
   params: Promise<{ id: string }>;
 };
