@@ -33,7 +33,7 @@ export default function MovieCard({ movie, isAdmin, onDelete }: MovieCardProps) 
       {isAdmin && (
         <div className="mt-4 flex gap-2">
           <Link
-            href={`/add?id=${movie.id}`}
+            href={`/add/${movie.id}`}
             className="rounded bg-emerald-700 px-3 py-1 text-sm text-white hover:bg-emerald-800"
           >
             Edit

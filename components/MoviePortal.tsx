@@ -7,7 +7,7 @@
   This client component is the movies list page. It loads every movie from
   the Supabase movies table and shows title, actors, and release year.
   Guests can only browse. After an admin logs in on /login, this page can
-  delete a movie. Adding and editing use the form page at /add.
+  delete a movie. Adding uses /add. Editing uses /add/[id].
   Child components receive data and callbacks; they do not talk to Supabase.
 
   Input: none from page.tsx. Movie rows come from Supabase. The auth session
